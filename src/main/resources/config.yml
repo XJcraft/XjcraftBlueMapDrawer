@@ -4,9 +4,15 @@ senko:
     # 自动显示marker
     default-show-home: false
     default-show-base: true
+    # 初始化完成后分发 bluemap stop，由管理员手动触发渲染
+    cancel-render-on-startup: true
+    # 全量渲染每个分片的玩家数；hgfs I/O 慢时可调小（如 8）以缩短单次主线程阻塞
+    chunk-size: 32
   xjcraft:
     # 与XJcraftAudit中设置玩家命令方块的配置名保持一致
     town-cmdlocation: 'town-cmdlocation'
     base-cmdlocation: 'base-cmdlocation'
     # 存放玩家认证信息文件的所在文件夹相对路径 如 status
     apply-player-meta-path: 'status'
+    # 服务器地图名称，如 mainland
+    server-map-name: 'mainland'

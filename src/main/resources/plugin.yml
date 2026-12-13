@@ -1,9 +1,9 @@
 name: XJCraftBaseHomeBlueMapDrawer
 version: '${project.version}'
 main: org.xjcraft.senkosan.bluemap.XJCraftBaseHomeBlueMapDrawer
-api-version: 1.18
+api-version: '1.18'
 authors: [ senko ]
-description: 为小鸡服适配的BlueMap绘制插件
+description: 为小鸡服适配的BlueMap绘制插件，渲染玩家的家与基地
 
 depend:
   - XJCraftAudit
@@ -19,8 +19,6 @@ commands:
 permissions:
   xjcraft.bluemap.default:
     default: true
-  xjcraft.bluemap.op:
-    default: op
   xjcraft.bluemap.help:
     default: true
   xjcraft.bluemap.reload:

@@ -8,10 +8,6 @@ package org.xjcraft.senkosan.bluemap.utils;
  */
 public class StringUtil {
 
-    public static String toString(Object obj) {
-        return obj == null ? "" : obj.toString();
-    }
-
     public static boolean isNotBlank(String str) {
         return str != null && str.trim().length() > 0;
     }

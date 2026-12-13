@@ -6,15 +6,16 @@
 
     <groupId>org.xjcraft.senkosan.bluemap</groupId>
     <artifactId>BlueMapAdaptor</artifactId>
-    <version>1.1</version>
+    <version>1.3.0</version>
     <packaging>jar</packaging>
 
     <name>XJCraftBlueMapDrawer</name>
-
     <description>为小鸡服适配的BlueMap绘制插件</description>
+
     <properties>
-        <java.version>1.8</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>25</maven.compiler.release>
+        <bluemap.jar>${project.basedir}/lib/BlueMap-5.29-spigot.jar</bluemap.jar>
     </properties>
 
     <build>
@@ -22,28 +23,29 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <configuration>
-                    <source>9</source>
-                    <target>9</target>
-                </configuration>
+                <version>3.13.0</version>
             </plugin>
-            <!--            <plugin>-->
-            <!--                <groupId>org.apache.maven.plugins</groupId>-->
-            <!--                <artifactId>maven-shade-plugin</artifactId>-->
-            <!--                <version>3.2.4</version>-->
-            <!--                <executions>-->
-            <!--                    <execution>-->
-            <!--                        <phase>package</phase>-->
-            <!--                        <goals>-->
-            <!--                            <goal>shade</goal>-->
-            <!--                        </goals>-->
-            <!--                        <configuration>-->
-            <!--                            <createDependencyReducedPom>false</createDependencyReducedPom>-->
-            <!--                        </configuration>-->
-            <!--                    </execution>-->
-            <!--                </executions>-->
-            <!--            </plugin>-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.2</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
         <resources>
             <resource>
@@ -54,51 +56,52 @@
     </build>
 
     <repositories>
-        <!--        <repository>-->
-        <!--            <id>jitpack.io</id>-->
-        <!--            <url>https://jitpack.io</url>-->
-        <!--        </repository>-->
+        <repository>
+            <id>bluecolored</id>
+            <url>https://repo.bluecolored.de/releases</url>
+        </repository>
         <repository>
             <id>spigotmc-repo</id>
             <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
         </repository>
-        <repository>
-            <id>sonatype</id>
-            <url>https://oss.sonatype.org/content/groups/public/</url>
-        </repository>
     </repositories>
 
     <dependencies>
-
-        <!--        BlueMap Api: v2.1.1-->
         <dependency>
-            <groupId>com.github.BlueMap-Minecraft</groupId>
-            <artifactId>BlueMapAPI</artifactId>
-            <version>v2.1.1</version>
-            <scope>system</scope>
-            <systemPath>M:/Minecraft/Servers/spigot-sync/plugins/BlueMap-3.9-spigot.jar</systemPath>
+            <groupId>de.bluecolored</groupId>
+            <artifactId>bluemap-api</artifactId>
+            <version>2.8.2</version>
+            <scope>provided</scope>
         </dependency>
-        <!--        XJCraftAudit: v1.4.4-->
+
+        <!-- BlueMap 内部实现类（Plugin / PluginState / BukkitPlugin），仅编译期 -->
+        <dependency>
+            <groupId>de.bluecolored</groupId>
+            <artifactId>bluemap</artifactId>
+            <version>5.29</version>
+            <scope>system</scope>
+            <systemPath>${bluemap.jar}</systemPath>
+        </dependency>
+
         <dependency>
             <groupId>org.jim</groupId>
             <artifactId>XJCraftAudit</artifactId>
             <version>1.4.4</version>
             <scope>provided</scope>
         </dependency>
-        <!--        Spigot Api: 1.18-->
+
         <dependency>
             <groupId>org.spigotmc</groupId>
             <artifactId>spigot-api</artifactId>
-            <version>[1.19.3-R0.1-SNAPSHOT,)</version>
+            <version>26.2-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
-            <groupId>org.realityforge.org.jetbrains.annotations</groupId>
-            <artifactId>org.jetbrains.annotations</artifactId>
-            <scope>provided</scope>
-            <version>1.7.0</version>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
         </dependency>
-
     </dependencies>
 </project>

@@ -47,12 +47,6 @@ public abstract class ICmd {
         appendTitle();
     }
 
-    public ICmd(String cmdName) {
-        this.cmdName = cmdName;
-        this.cmdPermission = this.cmdPermission.concat(".default");
-        appendTitle();
-    }
-
     public ICmd(String cmdName, String cmdDesc, String cmdPermission) {
         this.cmdName = cmdName;
         this.cmdDesc = cmdDesc;

@@ -2,79 +2,58 @@ package org.xjcraft.senkosan.bluemap.cmd.subs;
 
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
-import org.xjcraft.senkosan.bluemap.XJCraftBaseHomeBlueMapDrawer;
 import org.xjcraft.senkosan.bluemap.cmd.ICmd;
 import org.xjcraft.senkosan.bluemap.cmd.XBMCommandHandler;
-import org.xjcraft.senkosan.bluemap.utils.StringUtil;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-/**
- * @author senko
- * @date 2022/8/14 13:23
- */
 public class HelpCmd extends ICmd {
-    public HelpCmd() {
+
+    private final Supplier<XBMCommandHandler> handlerSupplier;
+
+    public HelpCmd(Supplier<XBMCommandHandler> handlerSupplier) {
         super("help", "获取提示", "help");
+        this.handlerSupplier = handlerSupplier;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, String[] args) {
-
-        XBMCommandHandler commandHandler = XJCraftBaseHomeBlueMapDrawer.getCommandHandler();
-        if (Objects.isNull(args) || args.length == 0) {
-
-            // /xjb help
-            String subCmdsUsages = XJCraftBaseHomeBlueMapDrawer.getCommandHandler()
-                    .getSubCmdsUsages();
-            sender.sendMessage(subCmdsUsages);
+        XBMCommandHandler handler = handlerSupplier.get();
+        if (args == null || args.length == 0) {
+            sender.sendMessage(handler.getSubCmdsUsages());
             return true;
-
-        } else if (args.length > 0) {
-
-            // /xjb help <子指令>
-            String cmdName = args[0].toLowerCase();
-            ICmd cmd = commandHandler.getSubCommand(cmdName);
-
-            if (Objects.isNull(cmd) || !cmd.hasPermission(sender)) {
-                sender.sendMessage(ChatColor.RED + "没有找到指令" + cmdName);
-                return true;
-            }
-            sender.sendMessage(cmd.getCmdUsage());
-            return true;
-
         }
-        return false;
-
+        String cmdName = args[0].toLowerCase();
+        ICmd cmd = handler.getSubCommand(cmdName);
+        if (cmd == null || !cmd.hasPermission(sender)) {
+            sender.sendMessage(ChatColor.RED + "没有找到指令" + cmdName);
+            return true;
+        }
+        sender.sendMessage(cmd.getCmdUsage());
+        return true;
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, String[] args ) {
-        if (Objects.isNull(args) || StringUtil.isBlank(args[0])) {
-            // /xjb help
-            return XJCraftBaseHomeBlueMapDrawer.getCommandHandler().getSubCommandsMap().entrySet().stream()
-                    .filter(entry -> entry.getValue().hasPermission(sender))
-                    .map(Map.Entry::getKey)
-                    .collect(Collectors.toList());
-        } else if (Objects.nonNull(args) && args.length >= 1 && StringUtil.isNotBlank(args[0])) {
-            // /xjb help <子指令>
-            return XJCraftBaseHomeBlueMapDrawer.getCommandHandler().getSubCommandsMap().entrySet().stream()
-                    .filter(entry -> {
-                        String cmdName = entry.getKey().toLowerCase();
-                        return cmdName.startsWith(args[0].toLowerCase()) && entry.getValue().hasPermission(sender);
-                    })
+    public List<String> onTabComplete(CommandSender sender, String[] args) {
+        XBMCommandHandler handler = handlerSupplier.get();
+        if (args == null || args.length == 0) {
+            return handler.getSubCommandsMap().entrySet().stream()
+                    .filter(e -> e.getValue().hasPermission(sender))
                     .map(Map.Entry::getKey)
                     .collect(Collectors.toList());
         }
-        return null;
+        String prefix = args[0].toLowerCase();
+        return handler.getSubCommandsMap().entrySet().stream()
+                .filter(e -> e.getKey().startsWith(prefix) && e.getValue().hasPermission(sender))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
     }
 
     @Override
     protected void editHelpMessage() {
         this.appendNewLine("/xjb help <子指令>", "获取指令的使用方法（不许套娃）");
     }
-
 }

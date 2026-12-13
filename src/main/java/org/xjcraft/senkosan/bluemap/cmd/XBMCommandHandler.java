@@ -22,24 +22,18 @@ public class XBMCommandHandler implements TabExecutor {
      * 子指令集合
      * key：全是小写
      */
-    private Map<String, ICmd> subCommands = new HashMap<>() {{
-        put("reload", new ReloadConfigCmd());
-        put("render", new RenderCmd());
-        put("remove", new RemoveMarkerSetCmd());
-//        put("change", new ChangeMarkerCmd());  // TODO 重构
-        put("help", new HelpCmd());
-    }};
+    private final Map<String, ICmd> subCommands = new LinkedHashMap<>();
+
+    public XBMCommandHandler() {
+    }
+
+    public XBMCommandHandler register(String name, ICmd cmd) {
+        subCommands.put(name.toLowerCase(java.util.Locale.ROOT), cmd);
+        return this;
+    }
 
     public ICmd getSubCommand(String cmdName) {
-        return subCommands.get(cmdName);
-    }
-
-    public ICmd registerSubCommand(String cmdName, ICmd cmd) {
-        return subCommands.put(cmdName, cmd);
-    }
-
-    public ICmd unregisterSubCommand(String cmdName) {
-        return subCommands.remove(cmdName);
+        return cmdName == null ? null : subCommands.get(cmdName.toLowerCase(java.util.Locale.ROOT));
     }
 
     public Map<String, ICmd> getSubCommandsMap() {
@@ -62,8 +56,8 @@ public class XBMCommandHandler implements TabExecutor {
                 System.arraycopy(args, 1, subArgs, 0, subArgs.length);
             }
 
-            // 子指令名称
-            String subCmdName = args[0];
+            // 子指令名称（Bukkit 不转换大小写，统一小写查找）
+            String subCmdName = args[0].toLowerCase(java.util.Locale.ROOT);
             Optional<ICmd> cmdOpt = Optional.ofNullable(subCommands.get(subCmdName));
             if (!cmdOpt.isPresent()) {
                 // 没有找到子指令
@@ -90,39 +84,33 @@ public class XBMCommandHandler implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args[0].isEmpty()) {
-            return new ArrayList<>(this.subCommands.entrySet().stream()
-                    .filter(entry -> {
-                        String cmdName = entry.getKey();
-                        return cmdName.startsWith(args[0].toLowerCase()) && entry.getValue().hasPermission(sender);
-                    })
+        if (args.length == 0 || args[0].isEmpty()) {
+            return subCommands.entrySet().stream()
+                    .filter(entry -> entry.getValue().hasPermission(sender))
                     .map(Map.Entry::getKey)
-                    .collect(Collectors.toList()));
+                    .collect(Collectors.toList());
         }
 
         List<String> res = new ArrayList<>();
-        if (args.length >= 1) {
+        // 子指令参数
+        String[] subArgs = null;
+        if (args.length >= 2) {
+            // 去除args的第一个元素，将剩下的元素赋值给subArgs
+            subArgs = new String[args.length - 1];
+            System.arraycopy(args, 1, subArgs, 0, subArgs.length);
+        }
 
-            // 子指令参数
-            String[] subArgs = null;
-            if (args.length >= 2) {
-                // 去除args的第一个元素，将剩下的元素赋值给subArgs
-                subArgs = new String[args.length - 1];
-                System.arraycopy(args, 1, subArgs, 0, subArgs.length);
-            }
-
-            // 子指令名称
-            String subC = args[0].toLowerCase();
-            for (Map.Entry<String, ICmd> entry : this.subCommands.entrySet()) {
-                if (entry.getValue().hasPermission(sender)) {
-                    if (entry.getKey().equalsIgnoreCase(subC)) {
-                        // 完全匹配
-                        return entry.getValue().onTabComplete(sender, subArgs);
-                    }
-                    if (entry.getKey().toLowerCase().startsWith(subC)) {
-                        // 匹配开头
-                        res.add(entry.getKey());
-                    }
+        // 子指令名称
+        String subC = args[0].toLowerCase(java.util.Locale.ROOT);
+        for (Map.Entry<String, ICmd> entry : this.subCommands.entrySet()) {
+            if (entry.getValue().hasPermission(sender)) {
+                if (entry.getKey().equals(subC)) {
+                    // 完全匹配
+                    return entry.getValue().onTabComplete(sender, subArgs);
+                }
+                if (entry.getKey().startsWith(subC)) {
+                    // 匹配开头
+                    res.add(entry.getKey());
                 }
             }
         }
@@ -144,8 +132,8 @@ public class XBMCommandHandler implements TabExecutor {
     }
 
     public String getHelp(String cmdName) {
-        return getSubCommand(cmdName)
-                .getCmdUsage();
+        ICmd cmd = getSubCommand(cmdName);
+        return cmd != null ? cmd.getCmdUsage() : "";
     }
 
     public String getSubCmdsUsages() {

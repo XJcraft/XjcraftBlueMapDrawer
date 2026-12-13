@@ -2,37 +2,32 @@ package org.xjcraft.senkosan.bluemap.cmd.subs;
 
 import org.bukkit.command.CommandSender;
 import org.xjcraft.senkosan.bluemap.cmd.ICmd;
-import org.xjcraft.senkosan.bluemap.manager.XJCraftBlueMapContext;
 
 import java.util.List;
 
-/**
- * 重新读取配置文件
- *
- * @author senko
- * @date 2022/8/14 9:38
- */
 public class ReloadConfigCmd extends ICmd {
 
-    public ReloadConfigCmd() {
-        super("reload", "重新读取配置文件", "reload");
+    private final Runnable reload;
+
+    public ReloadConfigCmd(Runnable reload) {
+        super("reload", "重新加载配置并重绘标记", "reload");
+        this.reload = reload;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, String[] args) {
-        XJCraftBlueMapContext.reloadConfig();
-        sender.sendMessage("成功重新读取配置文件！如需立即生效，请使用/xjb render指令！");
+        reload.run();
+        sender.sendMessage("配置已重新加载，正在重绘标记。");
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, String[] args) {
-        return null;
+        return List.of();
     }
 
     @Override
     protected void editHelpMessage() {
-        this.appendNewLine("/xjb reload", "重新读取配置文件");
+        this.appendNewLine("/xjb reload", "重新加载配置并重绘标记");
     }
-
 }
